@@ -13,7 +13,8 @@ import {Combobox,ComboboxInput,ComboboxContent,ComboboxList,ComboboxItem,Combobo
 import AnatomyScene from './scene';
 import {DEFAULT_VISIBLE,SYSTEMS,EXPLANATIONS,explanation,type Atlas,type Concept,type SceneState,type SystemId,type View} from './anatomy';
 function clinicAtlas(data:Atlas):Atlas{const parts=data.parts.filter(p=>!['reproductive','integumentary'].includes(p.system)&&!/penis|penile|scrot|testis|testicle|prepuce|foreskin|glans|spermatic|epididym|corpus cavernosum|corpus spongiosum|urethra|genital|pudendal/i.test(p.name));const ids=new Set(parts.map(p=>p.id));return {...data,parts,concepts:data.concepts.map(c=>({...c,elements:c.elements.filter(id=>ids.has(id))})).filter(c=>c.elements.length>0)}}
-const initial:SceneState={explode:0,visible:['skeletal'],selected:[],isolate:false,view:'three-quarter',rotate:false,reset:0};
+const ambient=new URLSearchParams(location.search).get('ambient')==='1';
+const initial:SceneState={explode:0,visible:['skeletal'],selected:[],isolate:false,view:'three-quarter',rotate:ambient&&!matchMedia('(prefers-reduced-motion: reduce)').matches,reset:0};
 export default function Home(){
  const detailTitle=useRef<HTMLHeadingElement>(null);
  const [mode,setMode]=useState<'explore'|'learn'|'quiz'>('explore');
@@ -32,6 +33,7 @@ export default function Home(){
  const toggle=(id:SystemId)=>{setDetails(false);setState(s=>({...s,selected:[],isolate:false,visible:s.visible.includes(id)?s.visible.filter(x=>x!==id):[...s.visible,id]}));};
  const reset=()=>{setState(s=>({...initial,visible:['skeletal'],reset:s.reset+1}));setChosen(null);setDetails(false);setPanel(null);};
  const openPanel=(next:'layers'|'search')=>{setMode('explore');setDetails(false);setPanel(p=>p===next?null:next);};
+ if(ambient)return <main className="studio" style={{background:"transparent"}}>{atlas&&<AnatomyScene atlas={atlas} state={state} onSelect={()=>{}} onProgress={setProgress} onError={setError}/>}<small style={{position:"absolute",bottom:2,left:4,color:"#829ba4",fontSize:9}}>BodyParts3D · CC BY 4.0</small></main>;
  return <main className="studio">
   {atlas&&<AnatomyScene atlas={atlas} state={{...state,inspectorOpen:(details||mode!=='explore')&&selectedParts.length>0}} onSelect={choosePart} onProgress={n=>{setProgress(n);if(n===100)setError('');}} onError={setError}/>}
   <div className="vignette"/>
